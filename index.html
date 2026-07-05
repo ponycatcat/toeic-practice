@@ -1,0 +1,776 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>多益單字練習 · TOEIC Vocabulary</title>
+<style>
+  :root{
+    --bg:#f4f6fb; --card:#ffffff; --ink:#1f2430; --muted:#6b7280;
+    --line:#e5e8f0; --brand:#4f6ef7; --brand-ink:#fff;
+    --good:#16a34a; --good-bg:#e7f7ec; --bad:#dc2626; --bad-bg:#fdeaea;
+    --warn:#d97706; --shadow:0 6px 24px rgba(31,36,48,.08);
+    --radius:16px;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#0f1320; --card:#171c2b; --ink:#e8ebf5; --muted:#9aa3b8;
+      --line:#262c40; --brand:#6b86ff; --shadow:0 6px 24px rgba(0,0,0,.35);
+      --good-bg:#12331f; --bad-bg:#3a1c1c;
+    }
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    font-family:"Segoe UI",system-ui,-apple-system,"PingFang TC","Microsoft JhengHei",sans-serif;
+    background:var(--bg); color:var(--ink); line-height:1.6;
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:760px;margin:0 auto;padding:20px 16px 64px}
+  header.top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px}
+  .logo{font-size:20px;font-weight:800;letter-spacing:.3px}
+  .logo small{font-weight:600;color:var(--muted);font-size:12px;margin-left:6px}
+  .stat-row{display:flex;gap:8px;flex-wrap:wrap}
+  .pill{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:5px 12px;font-size:12px;color:var(--muted);box-shadow:var(--shadow)}
+  .pill b{color:var(--ink);font-size:13px}
+
+  nav.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:20px}
+  nav.tabs button{
+    flex:1 1 auto;min-width:92px;border:1px solid var(--line);background:var(--card);
+    color:var(--ink);padding:10px 8px;border-radius:12px;font-size:14px;font-weight:600;
+    cursor:pointer;transition:.15s;box-shadow:var(--shadow)
+  }
+  nav.tabs button:hover{transform:translateY(-1px)}
+  nav.tabs button.active{background:var(--brand);color:var(--brand-ink);border-color:transparent}
+
+  .view{display:none;animation:fade .2s ease}
+  .view.active{display:block}
+  @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:22px}
+  .center{text-align:center}
+  .muted{color:var(--muted)}
+  .small{font-size:13px}
+  h2.section{font-size:17px;margin:0 0 4px}
+  .sub{color:var(--muted);font-size:13px;margin-bottom:16px}
+
+  button.btn{
+    border:none;background:var(--brand);color:var(--brand-ink);padding:11px 18px;border-radius:12px;
+    font-size:15px;font-weight:700;cursor:pointer;transition:.15s
+  }
+  button.btn:hover{filter:brightness(1.05)}
+  button.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+  button.btn.sm{padding:7px 12px;font-size:13px;border-radius:10px}
+  .btn-row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:16px}
+
+  /* Home menu */
+  .menu-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:6px}
+  @media(max-width:520px){.menu-grid{grid-template-columns:1fr}}
+  .menu-card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:18px;cursor:pointer;transition:.15s;display:flex;gap:14px;align-items:center}
+  .menu-card:hover{transform:translateY(-2px);border-color:var(--brand)}
+  .menu-card .ico{font-size:28px;width:44px;height:44px;display:grid;place-items:center;background:var(--bg);border-radius:12px;flex:none}
+  .menu-card h3{margin:0;font-size:16px}
+  .menu-card p{margin:2px 0 0;font-size:12.5px;color:var(--muted)}
+
+  /* Flashcard */
+  .flash{min-height:230px;display:grid;place-items:center;cursor:pointer;user-select:none;position:relative}
+  .flash .word{font-size:40px;font-weight:800;letter-spacing:.5px}
+  .flash .ipa{color:var(--muted);margin-top:6px;font-size:15px}
+  .flash .pos{display:inline-block;background:var(--bg);border:1px solid var(--line);color:var(--muted);font-size:12px;padding:2px 10px;border-radius:999px;margin-top:10px}
+  .flash .zh{font-size:26px;font-weight:700;margin-bottom:10px}
+  .flash .ex{font-size:15px;margin-top:10px}
+  .flash .ex .hl{color:var(--brand);font-weight:700}
+  .flash .exzh{font-size:13.5px;color:var(--muted);margin-top:4px}
+  .flip-hint{position:absolute;bottom:8px;right:12px;font-size:11px;color:var(--muted)}
+  .speak{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:6px 10px;cursor:pointer;font-size:16px}
+  .progressbar{height:6px;background:var(--line);border-radius:999px;overflow:hidden;margin:14px 0 2px}
+  .progressbar > i{display:block;height:100%;background:var(--brand);width:0;transition:.3s}
+
+  /* Quiz / options */
+  .prompt{font-size:15px;color:var(--muted);margin-bottom:6px}
+  .qword{font-size:32px;font-weight:800;margin-bottom:4px}
+  .qword.zh{font-size:26px}
+  .opts{display:grid;gap:10px;margin-top:18px}
+  .opt{border:1px solid var(--line);background:var(--card);border-radius:12px;padding:13px 16px;font-size:16px;cursor:pointer;text-align:left;transition:.12s;color:var(--ink)}
+  .opt:hover{border-color:var(--brand)}
+  .opt.correct{background:var(--good-bg);border-color:var(--good);color:var(--good);font-weight:700}
+  .opt.wrong{background:var(--bad-bg);border-color:var(--bad);color:var(--bad);font-weight:700}
+  .opt:disabled{cursor:default}
+  .feedback{margin-top:16px;text-align:center;font-weight:700;min-height:24px}
+  .feedback.g{color:var(--good)} .feedback.b{color:var(--bad)}
+
+  /* Fill in blank */
+  .blankSentence{font-size:19px;line-height:1.9;margin:6px 0 4px}
+  .blankSentence .blank{display:inline-block;min-width:120px;border-bottom:2px dashed var(--brand);text-align:center;color:var(--brand);font-weight:700}
+  .fillInput{width:100%;padding:13px 14px;font-size:18px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);text-align:center;letter-spacing:1px}
+  .fillInput:focus{outline:2px solid var(--brand);border-color:transparent}
+  .hintbox{font-size:13px;color:var(--muted);margin-top:8px;text-align:center}
+
+  /* Wrongbook / lists */
+  .list{display:flex;flex-direction:column;gap:10px}
+  .row{display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;box-shadow:var(--shadow)}
+  .row .w{font-weight:800;font-size:16px}
+  .row .m{color:var(--muted);font-size:13px}
+  .row .badge{font-size:11px;color:var(--bad);background:var(--bad-bg);border-radius:999px;padding:2px 9px;font-weight:700;white-space:nowrap}
+  .empty{text-align:center;color:var(--muted);padding:40px 10px}
+  .empty .big{font-size:40px}
+
+  .kpi{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin-bottom:14px}
+  @media(max-width:520px){.kpi{grid-template-columns:1fr 1fr}}
+  .kpi .box{background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);padding:16px;text-align:center}
+  .kpi .n{font-size:28px;font-weight:800}
+  .kpi .l{font-size:12px;color:var(--muted);margin-top:2px}
+
+  .link{color:var(--brand);cursor:pointer;font-size:13px;background:none;border:none;padding:0}
+  .toprow{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+  select.dir{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:7px 10px;font-size:13px}
+
+  /* Reading (Part 7) */
+  .passage{background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);padding:16px 18px;margin-bottom:12px}
+  .passage .ptitle{font-size:12px;font-weight:700;color:var(--brand);margin-bottom:8px}
+  .passage .ptext{white-space:pre-line;font-size:14.5px;line-height:1.75}
+  .passage mark.ev{background:#fff2a8;color:#5b4a00;padding:1px 2px;border-radius:3px}
+  @media(prefers-color-scheme:dark){.passage mark.ev{background:#5a4d12;color:#ffe680}}
+  .qblock{border:1px solid var(--line);background:var(--card);border-radius:12px;box-shadow:var(--shadow);padding:14px 16px;margin-top:12px}
+  .qblock .qtxt{font-weight:600;margin-bottom:10px}
+  .qtag{display:inline-block;font-size:11px;color:var(--brand);border:1px solid var(--line);border-radius:999px;padding:1px 8px;margin-left:6px;font-weight:600;white-space:nowrap}
+  .qblock .opts{margin-top:0}
+  .opt.selected{border-color:var(--brand);box-shadow:inset 0 0 0 2px var(--brand)}
+  .qblock .explain{display:none;margin-top:12px;font-size:13.5px;line-height:1.7;background:var(--bg);border-radius:10px;padding:11px 13px}
+  .qblock.done .explain{display:block}
+  .qblock .ans{font-weight:700;color:var(--good)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="logo">多益單字練習 <small>TOEIC Vocab</small></div>
+    <div class="stat-row" id="headStats"></div>
+  </header>
+
+  <nav class="tabs" id="tabs">
+    <button data-view="home" class="active">🏠 首頁</button>
+    <button data-view="flash">📇 單字卡</button>
+    <button data-view="quiz">✅ 測驗</button>
+    <button data-view="fill">✍️ 填空</button>
+    <button data-view="read">📖 閱讀</button>
+    <button data-view="wrong">📕 錯題本</button>
+    <button data-view="stats">📊 統計</button>
+  </nav>
+
+  <!-- HOME -->
+  <section class="view active" id="view-home">
+    <div class="card center" style="margin-bottom:16px">
+      <div class="muted small">目前題庫</div>
+      <div style="font-size:15px;margin-top:2px" id="homeIntro"></div>
+    </div>
+    <div class="menu-grid">
+      <div class="menu-card" data-go="flash"><div class="ico">📇</div><div><h3>單字卡</h3><p>看字翻面記中文與例句，附發音</p></div></div>
+      <div class="menu-card" data-go="quiz"><div class="ico">✅</div><div><h3>單字測驗</h3><p>中英選擇題，答錯自動記錄</p></div></div>
+      <div class="menu-card" data-go="fill"><div class="ico">✍️</div><div><h3>填空練習</h3><p>看例句填單字，加強拼字</p></div></div>
+      <div class="menu-card" data-go="read"><div class="ico">📖</div><div><h3>閱讀測驗</h3><p>Part 7 文章選擇題，含詳解與定位</p></div></div>
+      <div class="menu-card" data-go="wrong"><div class="ico">📕</div><div><h3>錯題本</h3><p>集中複習答錯過的單字</p></div></div>
+    </div>
+  </section>
+
+  <!-- FLASHCARD -->
+  <section class="view" id="view-flash">
+    <div class="toprow">
+      <h2 class="section">單字卡 <span class="muted small" id="flashCounter"></span></h2>
+      <div style="display:flex;gap:8px;align-items:center">
+        <select class="dir" id="flashCat"></select>
+        <button class="link" id="flashShuffle">🔀 洗牌</button>
+      </div>
+    </div>
+    <div class="card flash" id="flashCard"></div>
+    <div class="progressbar"><i id="flashBar"></i></div>
+    <div class="btn-row">
+      <button class="btn ghost" id="flashPrev">← 上一個</button>
+      <button class="btn ghost" id="flashKnown">✓ 我會了</button>
+      <button class="btn" id="flashNext">下一個 →</button>
+    </div>
+  </section>
+
+  <!-- QUIZ -->
+  <section class="view" id="view-quiz">
+    <div class="toprow">
+      <h2 class="section">單字測驗</h2>
+      <div style="display:flex;gap:8px;align-items:center">
+        <select class="dir" id="quizCat"></select>
+        <select class="dir" id="quizDir">
+          <option value="en2zh">英文 → 中文</option>
+          <option value="zh2en">中文 → 英文</option>
+          <option value="mix">混合方向</option>
+        </select>
+      </div>
+    </div>
+    <div class="card">
+      <div class="center">
+        <div class="prompt" id="quizPrompt"></div>
+        <div id="quizWord"></div>
+      </div>
+      <div class="opts" id="quizOpts"></div>
+      <div class="feedback" id="quizFeedback"></div>
+      <div class="btn-row"><button class="btn" id="quizNext" style="display:none">下一題 →</button></div>
+    </div>
+  </section>
+
+  <!-- FILL -->
+  <section class="view" id="view-fill">
+    <div class="toprow">
+      <h2 class="section">填空練習</h2>
+      <select class="dir" id="fillCat"></select>
+    </div>
+    <div class="sub">依中文提示，把句子裡缺少的英文單字拼出來。</div>
+    <div class="card">
+      <div class="blankSentence" id="fillSentence"></div>
+      <div class="hintbox" id="fillZh"></div>
+      <div style="margin:16px 0 6px"><input class="fillInput" id="fillInput" placeholder="在此輸入單字…" autocomplete="off" autocapitalize="off" spellcheck="false"></div>
+      <div class="hintbox" id="fillHint"></div>
+      <div class="feedback" id="fillFeedback"></div>
+      <div class="btn-row">
+        <button class="btn ghost" id="fillReveal">看答案</button>
+        <button class="btn" id="fillCheck">確認</button>
+        <button class="btn" id="fillNext" style="display:none">下一題 →</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- READING (Part 7) -->
+  <section class="view" id="view-read">
+    <div class="toprow">
+      <h2 class="section">閱讀測驗 <span class="muted small" id="readCounter"></span></h2>
+      <div style="display:flex;gap:8px;align-items:center">
+        <select class="dir" id="readFilter">
+          <option value="all">全部題組</option>
+          <option value="wrong">只看做錯的</option>
+        </select>
+        <span class="pill" id="readTimer">⏱ 0:00</span>
+      </div>
+    </div>
+    <div class="sub" id="readMeta"></div>
+    <div id="readPassages"></div>
+    <div id="readQuestions"></div>
+    <div class="feedback" id="readScore" style="min-height:0"></div>
+    <div class="btn-row">
+      <button class="btn" id="readSubmit">交卷對答案</button>
+      <button class="btn ghost" id="readNext" style="display:none">下一組 →</button>
+    </div>
+  </section>
+
+  <!-- WRONGBOOK -->
+  <section class="view" id="view-wrong">
+    <div class="toprow">
+      <h2 class="section">錯題本 <span class="muted small" id="wrongCount"></span></h2>
+      <button class="btn sm" id="wrongPractice">針對錯題複習</button>
+    </div>
+    <div class="sub">答錯的單字會自動收進這裡；在測驗或填空中連續答對 <b>2</b> 次即自動移除。</div>
+    <div class="list" id="wrongList"></div>
+  </section>
+
+  <!-- STATS -->
+  <section class="view" id="view-stats">
+    <h2 class="section">學習統計</h2>
+    <div class="sub">資料儲存在此瀏覽器中。</div>
+    <div class="muted small" style="margin-bottom:8px">單字練習</div>
+    <div class="kpi">
+      <div class="box"><div class="n" id="stAnswered">0</div><div class="l">總作答數</div></div>
+      <div class="box"><div class="n" id="stAcc">0%</div><div class="l">正確率</div></div>
+      <div class="box"><div class="n" id="stMastered">0</div><div class="l">已精熟單字</div></div>
+      <div class="box"><div class="n" id="stCorrect">0</div><div class="l">答對次數</div></div>
+      <div class="box"><div class="n" id="stWrong">0</div><div class="l">錯題本單字</div></div>
+      <div class="box"><div class="n" id="stTotal">0</div><div class="l">題庫單字數</div></div>
+    </div>
+    <div class="muted small" style="margin:14px 0 8px">閱讀測驗（Part 7）</div>
+    <div class="kpi">
+      <div class="box"><div class="n" id="stReadAns">0</div><div class="l">閱讀作答數</div></div>
+      <div class="box"><div class="n" id="stReadAcc">0%</div><div class="l">閱讀正確率</div></div>
+      <div class="box"><div class="n" id="stReadWrong">0</div><div class="l">待複習題組</div></div>
+    </div>
+    <div class="card center">
+      <div class="muted small">已精熟進度</div>
+      <div class="progressbar" style="margin-top:10px"><i id="masterBar"></i></div>
+      <div class="btn-row">
+        <button class="btn ghost sm" id="resetMastered">清除精熟標記</button>
+        <button class="btn ghost sm" id="resetAll" style="color:var(--bad)">重設所有進度</button>
+      </div>
+    </div>
+  </section>
+</div>
+
+<script src="vocab.js"></script>
+<script src="reading.js"></script>
+<script>
+/* =========================================================
+   題庫：常見多益商用單字（可自行增減）
+   欄位 w=單字 pos=詞性 ipa=音標 zh=中文 en=例句 exzh=例句中譯
+   注意：例句中請包含 w 的原形，填空才能正確挖空。
+   ========================================================= */
+const VOCAB = [
+  {w:"abundant",pos:"adj.",ipa:"/əˈbʌndənt/",zh:"豐富的；充足的",en:"The region has abundant natural resources.",exzh:"這個地區擁有豐富的天然資源。"},
+  {w:"acquire",pos:"v.",ipa:"/əˈkwaɪr/",zh:"獲得；收購",en:"The company plans to acquire a smaller competitor.",exzh:"公司計劃收購一家較小的競爭對手。"},
+  {w:"agenda",pos:"n.",ipa:"/əˈdʒendə/",zh:"議程",en:"Please review the agenda before the meeting.",exzh:"開會前請先看過議程。"},
+  {w:"allocate",pos:"v.",ipa:"/ˈæləkeɪt/",zh:"分配",en:"We need to allocate more budget to marketing.",exzh:"我們需要分配更多預算給行銷。"},
+  {w:"anticipate",pos:"v.",ipa:"/ænˈtɪsɪpeɪt/",zh:"預期；預料",en:"We anticipate strong sales this quarter.",exzh:"我們預期本季銷售強勁。"},
+  {w:"applicant",pos:"n.",ipa:"/ˈæplɪkənt/",zh:"申請人；應徵者",en:"Each applicant must submit a resume.",exzh:"每位應徵者都必須繳交履歷。"},
+  {w:"appointment",pos:"n.",ipa:"/əˈpɔɪntmənt/",zh:"約會；預約",en:"I have an appointment with the client at noon.",exzh:"我中午和客戶有約。"},
+  {w:"assemble",pos:"v.",ipa:"/əˈsembl/",zh:"組裝；集合",en:"Workers assemble the products on the line.",exzh:"工人在生產線上組裝產品。"},
+  {w:"assess",pos:"v.",ipa:"/əˈses/",zh:"評估",en:"Managers assess employee performance yearly.",exzh:"主管每年評估員工績效。"},
+  {w:"assign",pos:"v.",ipa:"/əˈsaɪn/",zh:"分派；指派",en:"The supervisor will assign tasks to each team.",exzh:"主管會指派任務給每個團隊。"},
+  {w:"audit",pos:"n./v.",ipa:"/ˈɔːdɪt/",zh:"審計；查帳",en:"An external firm will audit our accounts.",exzh:"一家外部公司將查核我們的帳目。"},
+  {w:"authorize",pos:"v.",ipa:"/ˈɔːθəraɪz/",zh:"授權；批准",en:"Only the manager can authorize refunds.",exzh:"只有經理能批准退款。"},
+  {w:"beneficial",pos:"adj.",ipa:"/ˌbenɪˈfɪʃl/",zh:"有益的",en:"Regular exercise is beneficial to health.",exzh:"規律運動對健康有益。"},
+  {w:"brochure",pos:"n.",ipa:"/broʊˈʃʊr/",zh:"手冊；小冊子",en:"The brochure lists all our services.",exzh:"這份手冊列出我們所有的服務。"},
+  {w:"budget",pos:"n.",ipa:"/ˈbʌdʒɪt/",zh:"預算",en:"The project is running over budget.",exzh:"這個專案已經超出預算。"},
+  {w:"campaign",pos:"n.",ipa:"/kæmˈpeɪn/",zh:"活動；宣傳戰",en:"The ad campaign boosted brand awareness.",exzh:"這波廣告活動提升了品牌知名度。"},
+  {w:"candidate",pos:"n.",ipa:"/ˈkændɪdət/",zh:"候選人；應徵者",en:"She is the strongest candidate for the role.",exzh:"她是這個職位最有力的人選。"},
+  {w:"certificate",pos:"n.",ipa:"/sərˈtɪfɪkət/",zh:"證書",en:"You will receive a certificate after the course.",exzh:"課程結束後你會拿到證書。"},
+  {w:"collaborate",pos:"v.",ipa:"/kəˈlæbəreɪt/",zh:"合作",en:"The two teams collaborate on the new design.",exzh:"這兩個團隊在新設計上合作。"},
+  {w:"commodity",pos:"n.",ipa:"/kəˈmɑːdəti/",zh:"商品；日用品",en:"Oil is an important global commodity.",exzh:"石油是重要的全球商品。"},
+  {w:"compensate",pos:"v.",ipa:"/ˈkɑːmpenseɪt/",zh:"補償；賠償",en:"The airline will compensate delayed passengers.",exzh:"航空公司將補償誤點的旅客。"},
+  {w:"competent",pos:"adj.",ipa:"/ˈkɑːmpɪtənt/",zh:"能勝任的",en:"She is a highly competent accountant.",exzh:"她是非常能幹的會計。"},
+  {w:"comply",pos:"v.",ipa:"/kəmˈplaɪ/",zh:"遵守；服從",en:"All staff must comply with safety rules.",exzh:"所有員工都必須遵守安全規定。"},
+  {w:"confidential",pos:"adj.",ipa:"/ˌkɑːnfɪˈdenʃl/",zh:"機密的",en:"These documents are strictly confidential.",exzh:"這些文件是高度機密的。"},
+  {w:"consecutive",pos:"adj.",ipa:"/kənˈsekjətɪv/",zh:"連續的",en:"Sales rose for the third consecutive month.",exzh:"銷售連續第三個月成長。"},
+  {w:"consolidate",pos:"v.",ipa:"/kənˈsɑːlɪdeɪt/",zh:"整合；鞏固",en:"They will consolidate the two departments.",exzh:"他們將把兩個部門整合起來。"},
+  {w:"corporate",pos:"adj.",ipa:"/ˈkɔːrpərət/",zh:"公司的；企業的",en:"The corporate office is in New York.",exzh:"企業總部設在紐約。"},
+  {w:"deduct",pos:"v.",ipa:"/dɪˈdʌkt/",zh:"扣除",en:"The company will deduct tax from your salary.",exzh:"公司會從你的薪水中扣除稅金。"},
+  {w:"deficit",pos:"n.",ipa:"/ˈdefɪsɪt/",zh:"赤字；不足額",en:"The company reported a large deficit.",exzh:"公司公布了龐大的赤字。"},
+  {w:"delegate",pos:"v.",ipa:"/ˈdelɪɡeɪt/",zh:"委派；授權",en:"Good leaders delegate work to their team.",exzh:"好的領導者會把工作分派給團隊。"},
+  {w:"deposit",pos:"n./v.",ipa:"/dɪˈpɑːzɪt/",zh:"訂金；存款",en:"You must pay a deposit to reserve the room.",exzh:"你必須付訂金才能保留房間。"},
+  {w:"deteriorate",pos:"v.",ipa:"/dɪˈtɪriəreɪt/",zh:"惡化",en:"Service quality began to deteriorate.",exzh:"服務品質開始惡化。"},
+  {w:"diligent",pos:"adj.",ipa:"/ˈdɪlɪdʒənt/",zh:"勤勉的",en:"He is a diligent and reliable worker.",exzh:"他是個勤奮又可靠的員工。"},
+  {w:"dispatch",pos:"v.",ipa:"/dɪˈspætʃ/",zh:"派遣；發送",en:"We will dispatch your order today.",exzh:"我們今天會把你的訂單寄出。"},
+  {w:"distribute",pos:"v.",ipa:"/dɪˈstrɪbjuːt/",zh:"分發；配銷",en:"They distribute goods across the country.",exzh:"他們把商品配銷到全國各地。"},
+  {w:"durable",pos:"adj.",ipa:"/ˈdʊrəbl/",zh:"耐用的",en:"This material is light but durable.",exzh:"這種材料又輕又耐用。"},
+  {w:"efficient",pos:"adj.",ipa:"/ɪˈfɪʃnt/",zh:"有效率的",en:"The new system is more efficient.",exzh:"新系統更有效率。"},
+  {w:"eligible",pos:"adj.",ipa:"/ˈelɪdʒəbl/",zh:"有資格的",en:"Full-time staff are eligible for bonuses.",exzh:"全職員工有資格領取獎金。"},
+  {w:"endorse",pos:"v.",ipa:"/ɪnˈdɔːrs/",zh:"支持；背書；代言",en:"A famous athlete will endorse the product.",exzh:"一位知名運動員將為該產品代言。"},
+  {w:"enhance",pos:"v.",ipa:"/ɪnˈhæns/",zh:"提高；增強",en:"The update will enhance performance.",exzh:"這次更新將提升效能。"},
+  {w:"enroll",pos:"v.",ipa:"/ɪnˈroʊl/",zh:"註冊；報名",en:"Many students enroll in the online course.",exzh:"許多學生報名了這門線上課程。"},
+  {w:"entrepreneur",pos:"n.",ipa:"/ˌɑːntrəprəˈnɜːr/",zh:"企業家；創業者",en:"The entrepreneur founded three startups.",exzh:"這位創業家創辦了三家新創公司。"},
+  {w:"estimate",pos:"v./n.",ipa:"/ˈestɪmeɪt/",zh:"估計",en:"We estimate the repair will take a week.",exzh:"我們估計修理需要一週。"},
+  {w:"expenditure",pos:"n.",ipa:"/ɪkˈspendɪtʃər/",zh:"支出；開銷",en:"The firm cut its expenditure this year.",exzh:"公司今年削減了支出。"},
+  {w:"expertise",pos:"n.",ipa:"/ˌekspɜːrˈtiːz/",zh:"專業知識",en:"Her expertise in finance is valuable.",exzh:"她在財務方面的專業非常寶貴。"},
+  {w:"facilitate",pos:"v.",ipa:"/fəˈsɪlɪteɪt/",zh:"促進；使便利",en:"The app helps facilitate communication.",exzh:"這個應用程式有助於促進溝通。"},
+  {w:"feasible",pos:"adj.",ipa:"/ˈfiːzəbl/",zh:"可行的",en:"The plan is ambitious but feasible.",exzh:"這個計畫雄心勃勃但可行。"},
+  {w:"fluctuate",pos:"v.",ipa:"/ˈflʌktʃueɪt/",zh:"波動",en:"Prices fluctuate with demand.",exzh:"價格隨需求波動。"},
+  {w:"forecast",pos:"n./v.",ipa:"/ˈfɔːrkæst/",zh:"預測",en:"The weather forecast predicts rain.",exzh:"氣象預報預測會下雨。"},
+  {w:"fragile",pos:"adj.",ipa:"/ˈfrædʒl/",zh:"易碎的",en:"Please handle the fragile items with care.",exzh:"請小心處理易碎物品。"},
+  {w:"implement",pos:"v.",ipa:"/ˈɪmplɪment/",zh:"實施；執行",en:"The firm will implement a new policy.",exzh:"公司將實施新政策。"},
+  {w:"incentive",pos:"n.",ipa:"/ɪnˈsentɪv/",zh:"激勵；誘因",en:"Bonuses are a strong incentive to work hard.",exzh:"獎金是努力工作的強大誘因。"},
+  {w:"initiative",pos:"n.",ipa:"/ɪˈnɪʃətɪv/",zh:"主動；倡議",en:"She showed great initiative on the project.",exzh:"她在專案中展現了高度的主動性。"},
+  {w:"inventory",pos:"n.",ipa:"/ˈɪnvəntɔːri/",zh:"庫存",en:"The store checks its inventory monthly.",exzh:"這家店每月盤點庫存。"},
+  {w:"invoice",pos:"n.",ipa:"/ˈɪnvɔɪs/",zh:"發票；帳單",en:"Please pay the invoice within 30 days.",exzh:"請於三十天內支付這張帳單。"},
+  {w:"itinerary",pos:"n.",ipa:"/aɪˈtɪnəreri/",zh:"行程表",en:"The travel itinerary includes two cities.",exzh:"這份旅遊行程表包含兩個城市。"},
+  {w:"liability",pos:"n.",ipa:"/ˌlaɪəˈbɪləti/",zh:"責任；負債",en:"The company reduced its liability.",exzh:"公司減少了負債。"},
+  {w:"mandatory",pos:"adj.",ipa:"/ˈmændətɔːri/",zh:"強制的；必須的",en:"Safety training is mandatory for all staff.",exzh:"安全訓練對所有員工都是強制的。"},
+  {w:"merchandise",pos:"n.",ipa:"/ˈmɜːrtʃəndaɪs/",zh:"商品",en:"The store returns unsold merchandise.",exzh:"這家店退回未售出的商品。"},
+  {w:"negotiate",pos:"v.",ipa:"/nɪˈɡoʊʃieɪt/",zh:"談判；協商",en:"Both sides will negotiate a new contract.",exzh:"雙方將協商新合約。"},
+  {w:"obtain",pos:"v.",ipa:"/əbˈteɪn/",zh:"獲得；取得",en:"You must obtain a permit first.",exzh:"你必須先取得許可證。"},
+  {w:"outstanding",pos:"adj.",ipa:"/aʊtˈstændɪŋ/",zh:"傑出的；未付的",en:"The team did an outstanding job.",exzh:"這個團隊表現傑出。"},
+  {w:"overdue",pos:"adj.",ipa:"/ˌoʊvərˈduː/",zh:"逾期的；過期的",en:"The payment is two weeks overdue.",exzh:"這筆款項已逾期兩週。"},
+  {w:"postpone",pos:"v.",ipa:"/poʊˈspoʊn/",zh:"延期",en:"They had to postpone the launch.",exzh:"他們不得不延後發表會。"},
+  {w:"prospective",pos:"adj.",ipa:"/prəˈspektɪv/",zh:"潛在的；未來的",en:"We met several prospective clients.",exzh:"我們見了幾位潛在客戶。"},
+  {w:"purchase",pos:"v./n.",ipa:"/ˈpɜːrtʃəs/",zh:"購買",en:"Customers can purchase tickets online.",exzh:"顧客可以在線上購票。"},
+  {w:"reimburse",pos:"v.",ipa:"/ˌriːɪmˈbɜːrs/",zh:"償還；報銷",en:"The company will reimburse your travel costs.",exzh:"公司會報銷你的差旅費。"},
+  {w:"reliable",pos:"adj.",ipa:"/rɪˈlaɪəbl/",zh:"可靠的",en:"We need a reliable supplier.",exzh:"我們需要一個可靠的供應商。"},
+  {w:"renovate",pos:"v.",ipa:"/ˈrenəveɪt/",zh:"翻新；整修",en:"They will renovate the old office.",exzh:"他們將整修舊辦公室。"},
+  {w:"reschedule",pos:"v.",ipa:"/ˌriːˈskedʒuːl/",zh:"重新安排",en:"Can we reschedule the meeting to Friday?",exzh:"我們可以把會議改到週五嗎？"},
+  {w:"revenue",pos:"n.",ipa:"/ˈrevənuː/",zh:"收入；營收",en:"Annual revenue grew by ten percent.",exzh:"年度營收成長了百分之十。"},
+  {w:"subsidiary",pos:"n.",ipa:"/səbˈsɪdieri/",zh:"子公司",en:"The subsidiary operates in Asia.",exzh:"這家子公司在亞洲營運。"},
+  {w:"surplus",pos:"n.",ipa:"/ˈsɜːrplʌs/",zh:"剩餘；盈餘",en:"The country has a trade surplus.",exzh:"該國有貿易盈餘。"},
+  {w:"tentative",pos:"adj.",ipa:"/ˈtentətɪv/",zh:"暫定的",en:"We set a tentative date for the event.",exzh:"我們為活動訂了一個暫定日期。"},
+  {w:"terminate",pos:"v.",ipa:"/ˈtɜːrmɪneɪt/",zh:"終止",en:"They decided to terminate the contract.",exzh:"他們決定終止合約。"},
+  {w:"thorough",pos:"adj.",ipa:"/ˈθɜːroʊ/",zh:"徹底的",en:"The inspector did a thorough check.",exzh:"檢查員做了徹底的檢查。"},
+  {w:"transaction",pos:"n.",ipa:"/trænˈzækʃn/",zh:"交易",en:"Each transaction is recorded automatically.",exzh:"每筆交易都會自動記錄。"},
+  {w:"vacancy",pos:"n.",ipa:"/ˈveɪkənsi/",zh:"空缺；空房",en:"There is a vacancy in the sales team.",exzh:"業務團隊有一個職缺。"},
+  {w:"venue",pos:"n.",ipa:"/ˈvenjuː/",zh:"場地；地點",en:"The conference venue seats 500 people.",exzh:"這個會議場地可容納五百人。"},
+  {w:"warranty",pos:"n.",ipa:"/ˈwɔːrənti/",zh:"保固；保證書",en:"The laptop comes with a two-year warranty.",exzh:"這台筆電附兩年保固。"}
+];
+
+/* 併入補充題庫（vocab.js），並為原內建單字補上主題分類 */
+VOCAB.forEach(v=>{ if(!v.cat) v.cat = "商務辦公"; });
+if (typeof VOCAB_EXTRA !== "undefined") {
+  const seen = new Set(VOCAB.map(v=>v.w));
+  VOCAB_EXTRA.forEach(v=>{ if(!seen.has(v.w)){ VOCAB.push(v); seen.add(v.w); } });
+}
+const CATEGORIES = [...new Set(VOCAB.map(v=>v.cat))];
+function poolFor(val){ return (!val || val==="__all__") ? VOCAB.slice() : VOCAB.filter(v=>v.cat===val); }
+function fillCatSelect(sel){
+  if(!sel) return;
+  sel.innerHTML = '<option value="__all__">全部主題</option>' +
+    CATEGORIES.map(c=>`<option value="${c}">${c}</option>`).join('');
+}
+
+/* ============ 狀態 / 儲存 ============ */
+const KEY = "toeic_practice_v1";
+const defaultState = () => ({ answered:0, correct:0, wrong:{}, mastered:{}, reading:{ answered:0, correct:0, wrongSets:{} } });
+let state = load();
+function load(){
+  try{ const s = JSON.parse(localStorage.getItem(KEY)); return Object.assign(defaultState(), s||{}); }
+  catch(e){ return defaultState(); }
+}
+function save(){ localStorage.setItem(KEY, JSON.stringify(state)); refreshHeader(); }
+
+/* ============ 小工具 ============ */
+const $ = id => document.getElementById(id);
+const byWord = w => VOCAB.find(v => v.w === w);
+function shuffle(arr){ arr=arr.slice(); for(let i=arr.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1)); [arr[i],arr[j]]=[arr[j],arr[i]];} return arr; }
+function pick(arr){ return arr[Math.floor(Math.random()*arr.length)]; }
+function esc(s){ return (s||"").replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c])); }
+function speak(word){
+  if(!('speechSynthesis' in window)) return;
+  const u = new SpeechSynthesisUtterance(word); u.lang='en-US'; u.rate=.9;
+  speechSynthesis.cancel(); speechSynthesis.speak(u);
+}
+// 例句挖空：把例句中的原形單字換成底線
+function blankOut(entry){
+  const re = new RegExp('\\b'+entry.w+'\\b','i');
+  if(re.test(entry.en)) return entry.en.replace(re,'____');
+  return entry.en + ' (____)';
+}
+function highlightWord(entry){
+  const re = new RegExp('\\b('+entry.w+')\\b','i');
+  return esc(entry.en).replace(re,'<span class="hl">$1</span>');
+}
+
+/* ============ 錯題本邏輯 ============ */
+function markWrong(w){
+  const e = state.wrong[w] || {miss:0, streak:0};
+  e.miss++; e.streak=0; state.wrong[w]=e;
+  delete state.mastered[w]; // 答錯就不算精熟
+  save();
+}
+function markRight(w){
+  state.answered; // noop
+  if(state.wrong[w]){
+    state.wrong[w].streak = (state.wrong[w].streak||0)+1;
+    if(state.wrong[w].streak >= 2){ delete state.wrong[w]; state.mastered[w]=true; }
+    save();
+  }
+}
+function recordAnswer(correct, w){
+  state.answered++; if(correct) state.correct++;
+  if(correct){ markRight(w); if(!state.wrong[w]) state.mastered[w]=true; }
+  else markWrong(w);
+  save();
+}
+
+/* ============ 導覽 ============ */
+const tabs = $("tabs");
+tabs.addEventListener("click", e=>{ const b=e.target.closest("button[data-view]"); if(b) go(b.dataset.view); });
+document.querySelectorAll("[data-go]").forEach(el=>el.addEventListener("click",()=>go(el.dataset.go)));
+function go(view){
+  if(typeof stopReadTimer==="function") stopReadTimer();
+  document.querySelectorAll(".view").forEach(v=>v.classList.remove("active"));
+  $("view-"+view).classList.add("active");
+  tabs.querySelectorAll("button").forEach(b=>b.classList.toggle("active", b.dataset.view===view));
+  window.scrollTo({top:0,behavior:"smooth"});
+  if(view==="flash") renderFlash();
+  if(view==="quiz") newQuiz();
+  if(view==="fill") newFill();
+  if(view==="read") enterRead();
+  if(view==="wrong") renderWrong();
+  if(view==="stats") renderStats();
+}
+
+/* ============ 首頁 / 表頭 ============ */
+function refreshHeader(){
+  const acc = state.answered? Math.round(state.correct/state.answered*100):0;
+  const wrongN = Object.keys(state.wrong).length;
+  const masterN = Object.keys(state.mastered).length;
+  $("headStats").innerHTML =
+    `<span class="pill">精熟 <b>${masterN}</b></span>`+
+    `<span class="pill">正確率 <b>${acc}%</b></span>`+
+    `<span class="pill">錯題 <b>${wrongN}</b></span>`;
+  $("homeIntro").textContent = `共 ${VOCAB.length} 個常見多益商用單字 · 已精熟 ${masterN} 個`;
+}
+
+/* ============ 單字卡 ============ */
+let flashList = VOCAB.slice(), flashIdx=0, flashFlipped=false;
+function renderFlash(){
+  flashFlipped=false; drawFlash();
+}
+function drawFlash(){
+  const card = $("flashCard");
+  if(!flashList.length){ card.innerHTML='<div class="center muted">此主題暫無單字</div>'; $("flashCounter").textContent=""; $("flashBar").style.width="0%"; return; }
+  if(flashIdx>=flashList.length) flashIdx=0;
+  const entry = flashList[flashIdx];
+  const isMaster = state.mastered[entry.w];
+  if(!flashFlipped){
+    card.innerHTML =
+      `<div class="center">
+        <div class="word">${esc(entry.w)}</div>
+        <div class="ipa">${esc(entry.ipa)} <button class="speak" title="發音" onclick="event.stopPropagation();speak('${entry.w}')">🔊</button></div>
+        <div class="pos">${esc(entry.pos)} · ${esc(entry.cat)}${isMaster?' · ✓已會':''}</div>
+      </div><div class="flip-hint">點卡片看解答 ↔</div>`;
+  }else{
+    card.innerHTML =
+      `<div class="center">
+        <div class="zh">${esc(entry.zh)}</div>
+        <div class="ex">${highlightWord(entry)}</div>
+        <div class="exzh">${esc(entry.exzh)}</div>
+      </div><div class="flip-hint">${esc(entry.w)} ${esc(entry.pos)}</div>`;
+  }
+  $("flashCounter").textContent = `(${flashIdx+1}/${flashList.length})`;
+  $("flashBar").style.width = ((flashIdx+1)/flashList.length*100)+"%";
+}
+$("flashCard").addEventListener("click",()=>{ flashFlipped=!flashFlipped; drawFlash(); });
+$("flashNext").addEventListener("click",()=>{ if(!flashList.length)return; flashIdx=(flashIdx+1)%flashList.length; flashFlipped=false; drawFlash(); });
+$("flashPrev").addEventListener("click",()=>{ if(!flashList.length)return; flashIdx=(flashIdx-1+flashList.length)%flashList.length; flashFlipped=false; drawFlash(); });
+$("flashShuffle").addEventListener("click",()=>{ flashList=shuffle(flashList); flashIdx=0; flashFlipped=false; drawFlash(); });
+$("flashKnown").addEventListener("click",()=>{ if(!flashList.length)return; const e=flashList[flashIdx]; state.mastered[e.w]=true; delete state.wrong[e.w]; save(); $("flashNext").click(); });
+$("flashCat").addEventListener("change",()=>{ flashList=poolFor($("flashCat").value); flashIdx=0; flashFlipped=false; drawFlash(); });
+
+/* ============ 測驗 ============ */
+let quizCur=null, quizDirCur="en2zh";
+function newQuiz(pool){
+  $("quizFeedback").textContent=""; $("quizFeedback").className="feedback";
+  $("quizNext").style.display="none";
+  const list = pool && pool.length ? pool : VOCAB;
+  quizCur = pick(list);
+  let dir = $("quizDir").value;
+  if(dir==="mix") dir = Math.random()<.5?"en2zh":"zh2en";
+  quizDirCur = dir;
+  const others = shuffle(VOCAB.filter(v=>v.w!==quizCur.w)).slice(0,3);
+  const opts = shuffle([quizCur, ...others]);
+  if(dir==="en2zh"){
+    $("quizPrompt").textContent="這個單字的中文意思是？";
+    $("quizWord").innerHTML=`<div class="qword">${esc(quizCur.w)} <button class="speak" onclick="speak('${quizCur.w}')">🔊</button></div><div class="muted small">${esc(quizCur.ipa)} ${esc(quizCur.pos)}</div>`;
+    renderOpts(opts, o=>o.zh, quizCur.zh);
+  }else{
+    $("quizPrompt").textContent="下列哪個單字符合這個意思？";
+    $("quizWord").innerHTML=`<div class="qword zh">${esc(quizCur.zh)}</div><div class="muted small">${esc(quizCur.pos)}</div>`;
+    renderOpts(opts, o=>o.w, quizCur.w);
+  }
+}
+function renderOpts(opts, labelFn, correctLabel){
+  const box=$("quizOpts"); box.innerHTML="";
+  opts.forEach(o=>{
+    const b=document.createElement("button"); b.className="opt"; b.textContent=labelFn(o);
+    b.onclick=()=>{
+      const correct = labelFn(o)===correctLabel;
+      box.querySelectorAll(".opt").forEach(x=>{
+        x.disabled=true;
+        if(x.textContent===correctLabel) x.classList.add("correct");
+        else if(x===b) x.classList.add("wrong");
+      });
+      const fb=$("quizFeedback");
+      if(correct){ fb.textContent="✓ 答對了！"; fb.className="feedback g"; }
+      else{ fb.innerHTML=`✗ 正解：<b>${esc(correctLabel)}</b>（已加入錯題本）`; fb.className="feedback b"; }
+      recordAnswer(correct, quizCur.w);
+      $("quizNext").style.display="";
+      if(correct) setTimeout(()=>speak(quizCur.w), 150);
+    };
+    box.appendChild(b);
+  });
+}
+$("quizNext").addEventListener("click",()=>newQuiz(quizPool));
+$("quizDir").addEventListener("change",()=>newQuiz(quizPool));
+$("quizCat").addEventListener("change",()=>{ quizPool=poolFor($("quizCat").value); newQuiz(quizPool); });
+let quizPool=null;
+
+/* ============ 填空 ============ */
+let fillCur=null, fillAnswered=false;
+function newFill(pool){
+  fillAnswered=false;
+  const list = pool && pool.length ? pool : VOCAB;
+  fillCur = pick(list);
+  $("fillSentence").innerHTML = blankOut(fillCur).replace('____','<span class="blank">____</span>');
+  $("fillZh").textContent = "提示（中文）："+fillCur.zh+" · "+fillCur.pos;
+  $("fillHint").textContent = `首字母：${fillCur.w[0].toUpperCase()}　共 ${fillCur.w.length} 個字母`;
+  $("fillFeedback").textContent=""; $("fillFeedback").className="feedback";
+  const inp=$("fillInput"); inp.value=""; inp.disabled=false; inp.focus();
+  $("fillCheck").style.display=""; $("fillReveal").style.display=""; $("fillNext").style.display="none";
+}
+function checkFill(){
+  if(fillAnswered) return;
+  const val = $("fillInput").value.trim().toLowerCase();
+  if(!val) return;
+  fillAnswered=true;
+  const correct = val===fillCur.w.toLowerCase();
+  const fb=$("fillFeedback");
+  $("fillInput").disabled=true;
+  if(correct){ fb.textContent="✓ 正確！"; fb.className="feedback g"; speak(fillCur.w); }
+  else{ fb.innerHTML=`✗ 正解：<b>${esc(fillCur.w)}</b>（${esc(fillCur.zh)}）已加入錯題本`; fb.className="feedback b"; }
+  $("fillSentence").innerHTML = highlightWord(fillCur);
+  recordAnswer(correct, fillCur.w);
+  $("fillCheck").style.display="none"; $("fillReveal").style.display="none"; $("fillNext").style.display="";
+}
+$("fillCheck").addEventListener("click",checkFill);
+$("fillInput").addEventListener("keydown",e=>{ if(e.key==="Enter") checkFill(); });
+$("fillReveal").addEventListener("click",()=>{ if(fillAnswered)return; $("fillInput").value=fillCur.w; checkFill(); });
+$("fillNext").addEventListener("click",()=>newFill(fillPool));
+$("fillCat").addEventListener("change",()=>{ fillPool=poolFor($("fillCat").value); newFill(fillPool); });
+let fillPool=null;
+
+/* ============ 錯題本 ============ */
+function renderWrong(){
+  const words = Object.keys(state.wrong);
+  $("wrongCount").textContent = `(${words.length})`;
+  const box=$("wrongList");
+  if(!words.length){
+    box.innerHTML=`<div class="empty"><div class="big">🎉</div>目前沒有錯題，繼續保持！</div>`;
+    return;
+  }
+  box.innerHTML="";
+  words.sort((a,b)=>(state.wrong[b].miss)-(state.wrong[a].miss)).forEach(w=>{
+    const e=byWord(w); if(!e) return;
+    const info=state.wrong[w];
+    const row=document.createElement("div"); row.className="row";
+    row.innerHTML=
+      `<div>
+        <div class="w">${esc(e.w)} <button class="speak" style="padding:2px 7px" onclick="speak('${e.w}')">🔊</button></div>
+        <div class="m">${esc(e.zh)} · ${esc(e.pos)}</div>
+       </div>
+       <div style="display:flex;gap:8px;align-items:center">
+         <span class="badge">錯 ${info.miss} 次${info.streak?` · 連對 ${info.streak}`:''}</span>
+         <button class="btn ghost sm" data-remove="${e.w}">移除</button>
+       </div>`;
+    box.appendChild(row);
+  });
+  box.querySelectorAll("[data-remove]").forEach(btn=>btn.onclick=()=>{ delete state.wrong[btn.dataset.remove]; save(); renderWrong(); });
+}
+$("wrongPractice").addEventListener("click",()=>{
+  const pool = Object.keys(state.wrong).map(byWord).filter(Boolean);
+  if(!pool.length){ alert("錯題本是空的，先去測驗或填空練習吧！"); return; }
+  quizPool = pool; go("quiz"); newQuiz(pool);
+  alert("已進入『錯題複習』模式：這回合只會出你答錯過的單字。連續答對 2 次就會自動移出錯題本。");
+});
+
+/* ============ 閱讀測驗（Part 7）============ */
+let readList=[], readIdx=0, readAnswers={}, readSubmitted=false, readTimerId=null, readSeconds=0;
+function fmtTime(s){ return Math.floor(s/60)+":"+String(s%60).padStart(2,"0"); }
+function readPool(){
+  const val=$("readFilter").value;
+  if(val==="wrong") return READING.filter(s=>state.reading.wrongSets[s.id]);
+  return READING.slice();
+}
+function stopReadTimer(){ if(readTimerId){ clearInterval(readTimerId); readTimerId=null; } }
+function startReadTimer(){
+  stopReadTimer(); readSeconds=0; $("readTimer").textContent="⏱ 0:00";
+  readTimerId=setInterval(()=>{ readSeconds++; $("readTimer").textContent="⏱ "+fmtTime(readSeconds); },1000);
+}
+function enterRead(){
+  readList=readPool(); readIdx=0;
+  if(!readList.length){
+    $("readMeta").textContent=""; $("readPassages").innerHTML="";
+    $("readQuestions").innerHTML=`<div class="empty"><div class="big">🎉</div>目前沒有做錯的題組。切回「全部題組」開始練習吧！</div>`;
+    $("readScore").textContent=""; $("readCounter").textContent="";
+    $("readSubmit").style.display="none"; $("readNext").style.display="none"; stopReadTimer(); $("readTimer").textContent="⏱ 0:00";
+    return;
+  }
+  newRead();
+}
+function newRead(){
+  const set=readList[readIdx];
+  readAnswers={}; readSubmitted=false;
+  $("readCounter").textContent=`(${readIdx+1}/${readList.length})`;
+  const nQ=set.questions.length;
+  $("readMeta").textContent=`${set.label} · ${set.genre} · ${nQ} 題　建議作答時間約 ${nQ} 分鐘`;
+  // 文章
+  $("readPassages").innerHTML = set.passages.map(p=>
+    `<div class="passage">${p.title?`<div class="ptitle">${esc(p.title)}</div>`:""}<div class="ptext" data-raw="${encodeURIComponent(p.text)}">${esc(p.text)}</div></div>`
+  ).join("");
+  // 題目
+  $("readQuestions").innerHTML = set.questions.map((q,qi)=>
+    `<div class="qblock" id="qb-${qi}">
+       <div class="qtxt">${qi+1}. ${esc(q.q)}<span class="qtag">${esc(q.type)}</span></div>
+       <div class="opts">${q.options.map((o,oi)=>
+         `<button class="opt" data-q="${qi}" data-o="${oi}">${String.fromCharCode(65+oi)}. ${esc(o)}</button>`).join("")}</div>
+       <div class="explain" id="ex-${qi}"></div>
+     </div>`
+  ).join("");
+  $("readQuestions").querySelectorAll(".opt").forEach(b=>b.onclick=()=>{
+    if(readSubmitted) return;
+    const qi=+b.dataset.q, oi=+b.dataset.o;
+    readAnswers[qi]=oi;
+    b.parentElement.querySelectorAll(".opt").forEach(x=>x.classList.remove("selected"));
+    b.classList.add("selected");
+  });
+  $("readScore").textContent=""; $("readScore").className="feedback"; $("readScore").style.minHeight="0";
+  $("readSubmit").style.display=""; $("readNext").style.display="none";
+  startReadTimer();
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+function submitRead(){
+  if(readSubmitted) return;
+  const set=readList[readIdx];
+  if(Object.keys(readAnswers).length < set.questions.length){
+    if(!confirm("還有題目未作答，確定要交卷嗎？")) return;
+  }
+  readSubmitted=true; stopReadTimer();
+  let correct=0;
+  set.questions.forEach((q,qi)=>{
+    const chosen=readAnswers[qi];
+    if(chosen===q.answer) correct++;
+    const qb=$("qb-"+qi); qb.classList.add("done");
+    qb.querySelectorAll(".opt").forEach(b=>{
+      const oi=+b.dataset.o; b.disabled=true;
+      if(oi===q.answer) b.classList.add("correct");
+      else if(oi===chosen) b.classList.add("wrong");
+    });
+    const chosenTxt = chosen===undefined ? "（未作答）" : String.fromCharCode(65+chosen);
+    $("ex-"+qi).innerHTML =
+      `<div><span class="ans">正解：${String.fromCharCode(65+q.answer)}</span>　你的答案：${chosenTxt}</div>`+
+      `<div style="margin-top:6px">${esc(q.explain)}</div>`;
+  });
+  // 反白文章中的定位句
+  highlightEvidence(set);
+  // 記錄
+  const nQ=set.questions.length;
+  state.reading.answered += nQ; state.reading.correct += correct;
+  if(correct===nQ) delete state.reading.wrongSets[set.id];
+  else state.reading.wrongSets[set.id]=true;
+  save();
+  const pct=Math.round(correct/nQ*100);
+  const fb=$("readScore");
+  fb.style.minHeight="24px";
+  fb.className="feedback "+(correct===nQ?"g":"b");
+  fb.textContent=`本組得分 ${correct}/${nQ}（${pct}%）· 用時 ${fmtTime(readSeconds)}　↓ 詳解與答案句已標出`;
+  $("readSubmit").style.display="none"; $("readNext").style.display="";
+}
+function highlightEvidence(set){
+  const evs=set.questions.map((q,i)=>({ev:q.evidence, n:i+1})).filter(x=>x.ev);
+  $("readPassages").querySelectorAll(".ptext").forEach(el=>{
+    let html=esc(decodeURIComponent(el.dataset.raw));
+    evs.forEach(({ev,n})=>{
+      const escEv=esc(ev);
+      if(html.includes(escEv) && !html.includes('data-hit="'+n+'"')){
+        html=html.replace(escEv, `<mark class="ev" data-hit="${n}">${escEv}<sup>Q${n}</sup></mark>`);
+      }
+    });
+    el.innerHTML=html;
+  });
+}
+$("readSubmit").addEventListener("click",submitRead);
+$("readNext").addEventListener("click",()=>{ readIdx=(readIdx+1)%readList.length; newRead(); });
+$("readFilter").addEventListener("change",enterRead);
+
+/* ============ 統計 ============ */
+function renderStats(){
+  const acc = state.answered? Math.round(state.correct/state.answered*100):0;
+  $("stAnswered").textContent=state.answered;
+  $("stAcc").textContent=acc+"%";
+  $("stCorrect").textContent=state.correct;
+  const masterN=Object.keys(state.mastered).length;
+  $("stMastered").textContent=masterN;
+  $("stWrong").textContent=Object.keys(state.wrong).length;
+  $("stTotal").textContent=VOCAB.length;
+  $("masterBar").style.width=(masterN/VOCAB.length*100)+"%";
+  const r=state.reading, rAcc=r.answered? Math.round(r.correct/r.answered*100):0;
+  $("stReadAns").textContent=r.answered;
+  $("stReadAcc").textContent=rAcc+"%";
+  $("stReadWrong").textContent=Object.keys(r.wrongSets).length;
+}
+$("resetMastered").addEventListener("click",()=>{ if(confirm("確定清除所有『精熟』標記？")){ state.mastered={}; save(); renderStats(); }});
+$("resetAll").addEventListener("click",()=>{ if(confirm("確定重設所有進度（作答數、正確率、錯題本、精熟）？此動作無法復原。")){ state=defaultState(); save(); renderStats(); }});
+
+/* ============ 啟動 ============ */
+["flashCat","quizCat","fillCat"].forEach(id=>fillCatSelect($(id)));
+refreshHeader();
+renderFlash();
+</script>
+</body>
+</html>
